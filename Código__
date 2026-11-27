@@ -1,0 +1,441 @@
+
+#include <stdio.h>
+
+#define MAX 100
+
+
+struct Paciente {
+    int idade;
+    char genero;
+    int gestante;
+    int lactante;
+    int especial;
+    int obeso;
+    int categoria;
+    int numero;
+};
+
+struct Paciente pacientes[MAX];
+
+int filaNormal[MAX];
+int filaPreferencial[MAX];
+int filaUrgente[MAX];
+
+int qtdNormal = 0;
+int qtdPreferencial = 0;
+int qtdUrgente = 0;
+
+int senhaN = 0;
+int senhaP = 0;
+int senhaU = 0;
+
+int emAtendimento = -1;
+int totalPacientes = 0;
+
+void cadastrarPaciente() {
+
+    int i;
+
+    if (totalPacientes >= MAX) {
+        printf("\nLimite de pacientes atingido!\n");
+        return;
+    }
+
+    i = totalPacientes;
+
+    printf("\n===== CADASTRO DE PACIENTE =====\n");
+
+    printf("Genero (F/M/O): ");
+    scanf(" %c", &pacientes[i].genero);
+
+    printf("Idade: ");
+    scanf("%d", &pacientes[i].idade);
+
+    pacientes[i].gestante = 0;
+
+    if (pacientes[i].genero == 'F' ||
+        pacientes[i].genero == 'f') {
+
+        printf("Esta gestante? (1-Sim / 0-Nao): ");
+        scanf("%d", &pacientes[i].gestante);
+    }
+
+    printf("E lactante? (1-Sim / 0-Nao): ");
+    scanf("%d", &pacientes[i].lactante);
+
+    printf("Possui necessidade especial? (1-Sim / 0-Nao): ");
+    scanf("%d", &pacientes[i].especial);
+
+    printf("Possui obesidade? (1-Sim / 0-Nao): ");
+    scanf("%d", &pacientes[i].obeso);
+
+
+ 
+
+    if (pacientes[i].idade > 80) {
+
+        pacientes[i].categoria = 2;
+
+        senhaU++;
+
+        pacientes[i].numero = senhaU;
+
+        filaUrgente[qtdUrgente] = i;
+
+        qtdUrgente++;
+    }
+
+    else if (
+        pacientes[i].gestante == 1 ||
+        pacientes[i].lactante == 1 ||
+        pacientes[i].especial == 1 ||
+        pacientes[i].obeso == 1 ||
+        (pacientes[i].genero == 'F' &&
+         pacientes[i].idade >= 60) ||
+        (pacientes[i].genero == 'f' &&
+         pacientes[i].idade >= 60) ||
+        (pacientes[i].genero == 'M' &&
+         pacientes[i].idade >= 65) ||
+        (pacientes[i].genero == 'm' &&
+         pacientes[i].idade >= 65)
+    ) {
+
+        pacientes[i].categoria = 1;
+
+        senhaP++;
+
+        pacientes[i].numero = senhaP;
+
+        filaPreferencial[qtdPreferencial] = i;
+
+        qtdPreferencial++;
+    }
+
+    else {
+
+        pacientes[i].categoria = 0;
+
+        senhaN++;
+
+        pacientes[i].numero = senhaN;
+
+        filaNormal[qtdNormal] = i;
+
+        qtdNormal++;
+    }
+
+
+
+    printf("\nCadastro realizado!\n");
+
+    printf("Senha: ");
+
+    if (pacientes[i].categoria == 0) {
+        printf("N%03d\n", pacientes[i].numero);
+    }
+
+    else if (pacientes[i].categoria == 1) {
+        printf("P%03d\n", pacientes[i].numero);
+    }
+
+    else {
+        printf("U%03d\n", pacientes[i].numero);
+    }
+
+    totalPacientes++;
+}
+
+
+
+void consultarSenha() {
+
+    printf("\n===== PROXIMA SENHA =====\n");
+
+    if (qtdUrgente > 0) {
+
+        printf("Senha: U%03d\n",
+               pacientes[filaUrgente[0]].numero);
+    }
+
+    else if (qtdPreferencial > 0) {
+
+        printf("Senha: P%03d\n",
+               pacientes[filaPreferencial[0]].numero);
+    }
+
+    else if (qtdNormal > 0) {
+
+        printf("Senha: N%03d\n",
+               pacientes[filaNormal[0]].numero);
+    }
+
+    else {
+
+        printf("Nao existem pacientes aguardando.\n");
+    }
+}
+
+
+void chamarPaciente() {
+
+    int i = 0;
+
+    if (emAtendimento != -1) {
+        printf("\nJa existe um paciente em atendimento!\n");
+        return;
+    }
+
+    printf("\n===== CHAMADA DE PACIENTE =====\n");
+
+
+    
+
+    if (qtdUrgente > 0) {
+
+        emAtendimento = filaUrgente[0];
+
+        i = 0;
+
+        while (i < qtdUrgente - 1) {
+
+            filaUrgente[i] = filaUrgente[i + 1];
+
+            i++;
+        }
+
+        qtdUrgente--;
+    }
+
+
+    
+
+    else if (qtdPreferencial > 0) {
+
+        emAtendimento = filaPreferencial[0];
+
+        i = 0;
+
+        while (i < qtdPreferencial - 1) {
+
+            filaPreferencial[i] =
+                filaPreferencial[i + 1];
+
+            i++;
+        }
+
+        qtdPreferencial--;
+    }
+
+
+    
+
+    else if (qtdNormal > 0) {
+
+        emAtendimento = filaNormal[0];
+
+        i = 0;
+
+        while (i < qtdNormal - 1) {
+
+            filaNormal[i] = filaNormal[i + 1];
+
+            i++;
+        }
+
+        qtdNormal--;
+    }
+
+    else {
+
+        printf("Nao existem pacientes na fila.\n");
+
+        return;
+    }
+
+
+    printf("Senha chamada: ");
+
+    if (pacientes[emAtendimento].categoria == 0) {
+        printf("N%03d\n",
+               pacientes[emAtendimento].numero);
+    }
+
+    else if (pacientes[emAtendimento].categoria == 1) {
+        printf("P%03d\n",
+               pacientes[emAtendimento].numero);
+    }
+
+    else {
+        printf("U%03d\n",
+               pacientes[emAtendimento].numero);
+    }
+}
+
+
+
+void finalizarAtendimento() {
+
+    if (emAtendimento == -1) {
+
+        printf("\nNao existe atendimento em andamento.\n");
+    }
+
+    else {
+
+        printf("\nAtendimento finalizado!\n");
+
+        emAtendimento = -1;
+    }
+}
+
+
+
+void mostrarPainel() {
+
+    int i;
+
+    printf("\n================================\n");
+    printf("       PAINEL DA CLINICA        \n");
+    printf("================================\n");
+
+    printf("\nEM ATENDIMENTO:\n");
+
+    if (emAtendimento == -1) {
+
+        printf("Nenhum paciente.\n");
+    }
+
+    else {
+
+        if (pacientes[emAtendimento].categoria == 0) {
+            printf("N%03d\n",
+                   pacientes[emAtendimento].numero);
+        }
+
+        else if (pacientes[emAtendimento].categoria == 1) {
+            printf("P%03d\n",
+                   pacientes[emAtendimento].numero);
+        }
+
+        else {
+            printf("U%03d\n",
+                   pacientes[emAtendimento].numero);
+        }
+    }
+
+
+    printf("\nFILA URGENTE:\n");
+
+    i = 0;
+
+    while (i < qtdUrgente) {
+
+        printf("U%03d ",
+               pacientes[filaUrgente[i]].numero);
+
+        i++;
+    }
+
+
+    printf("\n\nFILA PREFERENCIAL:\n");
+
+    i = 0;
+
+    while (i < qtdPreferencial) {
+
+        printf("P%03d ",
+               pacientes[filaPreferencial[i]].numero);
+
+        i++;
+    }
+
+
+    printf("\n\nFILA NORMAL:\n");
+
+    i = 0;
+
+    while (i < qtdNormal) {
+
+        printf("N%03d ",
+               pacientes[filaNormal[i]].numero);
+
+        i++;
+    }
+
+
+    printf("\n\nQUANTIDADE DE PACIENTES:\n");
+
+    printf("Urgentes: %d\n", qtdUrgente);
+
+    printf("Preferenciais: %d\n", qtdPreferencial);
+
+    printf("Normais: %d\n", qtdNormal);
+
+    printf("Total aguardando: %d\n",
+           qtdUrgente + qtdPreferencial + qtdNormal);
+
+    printf("\n================================\n");
+}
+
+
+
+int main() {
+
+    int opcao = -1;
+
+    while (opcao != 0) {
+
+        printf("\n");
+        printf("================================\n");
+        printf("    SISTEMA DA CLINICA MEDICA   \n");
+        printf("================================\n");
+
+        printf("1 - Cadastrar paciente\n");
+        printf("2 - Consultar proxima senha\n");
+        printf("3 - Chamar paciente\n");
+        printf("4 - Finalizar atendimento\n");
+        printf("5 - Mostrar painel\n");
+        printf("0 - Sair\n");
+
+        printf("Escolha uma opcao: ");
+        scanf("%d", &opcao);
+
+
+        if (opcao == 1) {
+
+            cadastrarPaciente();
+        }
+
+        else if (opcao == 2) {
+
+            consultarSenha();
+        }
+
+        else if (opcao == 3) {
+
+            chamarPaciente();
+        }
+
+        else if (opcao == 4) {
+
+            finalizarAtendimento();
+        }
+
+        else if (opcao == 5) {
+
+            mostrarPainel();
+        }
+
+        else if (opcao == 0) {
+
+            printf("\nSistema encerrado!\n");
+        }
+
+        else {
+
+            printf("\nOpcao invalida!\n");
+        }
+    }
+
+    return 0;
+}
